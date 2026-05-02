@@ -1,0 +1,47 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      EHRBASE_USER_ADMIN: ehrbase
+      EHRBASE_PASSWORD_ADMIN: ehrbase
+      EHRBASE_USER: ehrbase_restricted
+      EHRBASE_PASSWORD: ehrbase_restricted
+    volumes:
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+      - ehrbase_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+  ehrbase:
+    image: ehrbase/ehrbase:2.11.0
+    depends_on:
+      - db
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/ehrbase
+      DB_USER_ADMIN: ehrbase
+      DB_PASS_ADMIN: ehrbase
+      DB_USER: ehrbase_restricted
+      DB_PASS: ehrbase_restricted
+      ADMIN_API_ACTIVE: 'true'
+      EHRBASE_AQL_EXPERIMENTAL_AQLONFOLDER_ENABLED: 'true'
+      WEB_CORS_ALLOWEDORIGINS: "*"
+      WEB_CORS_ALLOWEDORIGINPATTERNS: "*"
+      WEB_CORS_ALLOWEDMETHODS: "GET,PUT,DELETE,POST,OPTIONS"
+      WEB_CORS_ALLOWCREDENTIALS: "false"
+    ports:
+      - "8080:8080"
+volumes:
+  ehrbase_data:
+
+# =============================================================================
+# Module 2 — TrialCapture
+# EHRbase:      http://localhost:8080/ehrbase/rest/status
+# Swagger UI:   http://localhost:8080/ehrbase/swagger-ui/index.html
+# Template API: http://localhost:8080/ehrbase/rest/openehr/v1/definition/template/adl1.4
+# EHR API:      http://localhost:8080/ehrbase/rest/openehr/v1/ehr
+# Composition:  http://localhost:8080/ehrbase/rest/openehr/v1/ehr/{ehr_id}/composition
+# Directory:    http://localhost:8080/ehrbase/rest/openehr/v1/ehr/{ehr_id}/directory
+# Contribution: http://localhost:8080/ehrbase/rest/openehr/v1/ehr/{ehr_id}/contribution
+# NOTE: Stop Module 1 before starting this (same ports 8080/5432)
+# =============================================================================
